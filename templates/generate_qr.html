@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Generate QR Code - QR Messenger{% endblock %}
+
+{% block content %}
+<style>
+    /* Toggle Switch Styles */
+    .toggle-label {
+        font-family: 'Montserrat', sans-serif;
+        font-weight: 600;
+        margin: 0 20px;
+        font-size: 1.2rem;
+        color: #ffffff;
+    }
+
+    .toggle-label.active {
+        color: #4ecdc4;
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 80px;
+        height: 40px;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.3);
+        transition: 0.4s;
+        border-radius: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 28px;
+        width: 28px;
+        left: 4px;
+        bottom: 4px;
+        background: linear-gradient(45deg, #00bcd4, #4caf50);
+        transition: 0.4s;
+        border-radius: 50%;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    input:checked + .toggle-slider {
+        background: rgba(255, 255, 255, 0.4);
+    }
+
+    input:checked + .toggle-slider:before {
+        transform: translateX(40px);
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+    }
+
+    .glass-input:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: #4ecdc4;
+        color: white;
+        box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+    }
+
+    .glass-input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .btn-glow {
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+        background: linear-gradient(45deg, #4ecdc4, #ff6b6b);
+    }
+
+    .bg-glass {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .footer {
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .form-text {
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.875rem;
+    }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Sender/Receiver Toggle -->
+            <div class="text-center mb-4">
+                <span class="toggle-label active" id="senderLabel">Sender</span>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modeToggle" aria-label="Toggle sender/receiver">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label" id="receiverLabel">Receiver</span>
+            </div>
+
+            <div class="card glass-card shadow-lg">
+                <div class="card-header bg-glass text-white">
+                    <h2 class="h4 mb-0"><i class="fas fa-lock me-2"></i>Generate Encrypted QR Code</h2>
+                </div>
+                <div class="card-body">
+                    {% with flashes = get_flashed_messages(with_categories=True) %}
+                      {% if flashes %}
+                        {% for cat, msg in flashes %}
+                          {% if cat == 'send' %}
+                            <div class="alert alert-warning" role="alert">{{ msg }}</div>
+                          {% endif %}
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+                    <form action="/generate" method="POST" class="animate-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="mb-4">
+                            <label for="message" class="form-label"><i class="fas fa-envelope me-2"></i>Your Message</label>
+                            <textarea name="message" id="message" class="form-control glass-input" rows="4" required></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="contact_id" class="form-label"><i class="fas fa-user-friends me-2"></i>Select Contact (optional)</label>
+                            <select name="contact_id" id="contact_id" class="form-select glass-input">
+                                <option value="">-- Choose a contact --</option>
+                                {% if contacts %}
+                                    {% for c in contacts %}
+                                        <option value="{{ c.id }}">{{ c.name }}</option>
+                                    {% endfor %}
+                                {% endif %}
+                            </select>
+                            <div class="form-text">If you select a contact, their public key will be used to encrypt.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="manual_public_key" class="form-label"><i class="fas fa-key me-2"></i>Or paste Public Key (PEM)</label>
+                            <textarea name="manual_public_key" id="manual_public_key" class="form-control glass-input" rows="4" placeholder="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----"></textarea>
+                            <div class="form-text">If provided, this will override the selected contact.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="expiry" class="form-label"><i class="fas fa-clock me-2"></i>Message Expiry Time (seconds)</label>
+                            <input type="number" name="expiry" id="expiry" class="form-control glass-input" value="60" min="10" required>
+                        </div>
+                        <button type="submit" class="btn btn-glow w-100"><i class="fas fa-qrcode me-2"></i>Generate QR Code</button>
+                    </form>
+                    <div class="mt-3 text-center">
+                        <a href="/scan-qr" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Receiver
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer mt-5 py-3 bg-glass">
+    <div class="container text-center text-white">
+        <span><i class="fas fa-shield-alt me-2"></i>Secure QR Messaging System</span>
+    </div>
+</footer>
+
+<script>
+    // Toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggle = document.getElementById('modeToggle');
+        const senderLabel = document.getElementById('senderLabel');
+        const receiverLabel = document.getElementById('receiverLabel');
+
+        toggle.addEventListener('change', function() {
+            if (this.checked) {
+                senderLabel.classList.remove('active');
+                receiverLabel.classList.add('active');
+                // Redirect to scan QR page when Receiver is selected
+                window.location.href = '/scan-qr';
+            } else {
+                receiverLabel.classList.remove('active');
+                senderLabel.classList.add('active');
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+
+{% block title %}QR Encrypted Messenger - Secure Communication{% endblock %}
+
+{% block content %}
+<style>
+    /* Header Section */
+    .header {
+        text-align: center;
+        padding: 60px 0 40px;
+    }
+
+    .header h1 {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 3.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .header p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Main Container with Glassmorphism */
+    .main-container {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 25px;
+        padding: 40px;
+        margin: 40px auto;
+        max-width: 1000px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Feature Cards */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #00bcd4, #4caf50);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(78, 205, 196, 0.5);
+        position: relative;
+    }
+
+    .feature-card:hover::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: -2px;
+        right: -2px;
+        bottom: -2px;
+        background: linear-gradient(45deg, rgba(78, 205, 196, 0.3), rgba(255, 107, 107, 0.3), rgba(78, 205, 196, 0.3));
+        border-radius: 22px;
+        z-index: -1;
+        animation: shimmer 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes shimmer {
+        0% { opacity: 0.3; }
+        100% { opacity: 0.8; }
+    }
+
+    .feature-icon {
+        font-size: 4rem;
+        color: #00bcd4;
+        margin-bottom: 20px;
+        display: block;
+    }
+
+    .feature-card h3 {
+        font-family: 'Montserrat', sans-serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #ffffff;
+    }
+
+    .feature-card p {
+        opacity: 0.8;
+        line-height: 1.6;
+    }
+
+    /* Button Animations */
+    .action-button {
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .action-button:nth-child(1) { animation-delay: 0.1s; }
+    .action-button:nth-child(2) { animation-delay: 0.2s; }
+    .action-button:nth-child(3) { animation-delay: 0.3s; }
+
+    .action-button:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(255, 255, 255, 0.3);
+        background: linear-gradient(45deg, #4ecdc4, #ff6b6b);
+    }
+
+    .action-button.secondary {
+        background: transparent;
+        color: #00bcd4;
+        border: 2px solid #00bcd4;
+        animation: fadeInUp 0.6s ease-out forwards;
+        animation-delay: 0.4s;
+    }
+
+    .action-button.secondary:hover {
+        background: #00bcd4;
+        color: white;
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 35px rgba(0, 188, 212, 0.3);
+    }
+
+    /* Quick Actions Pulse Animation */
+    .quick-actions-container .action-button {
+        animation: quickActionsPulse 2s ease-in-out infinite;
+        animation-delay: 1s;
+    }
+
+    .quick-actions-container .action-button:nth-child(1) {
+        animation-delay: 1.2s;
+    }
+
+    .quick-actions-container .action-button:nth-child(2) {
+        animation-delay: 1.4s;
+    }
+
+    .quick-actions-container .action-button:nth-child(3) {
+        animation-delay: 1.6s;
+    }
+
+    @keyframes quickActionsPulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+        }
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 255, 255, 0.4);
+        }
+    }
+
+    .action-button i {
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .auth-buttons {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .auth-button {
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.2);
+    }
+
+    .auth-button i {
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .auth-button.secondary {
+        background: transparent;
+        color: #00bcd4;
+        border: 2px solid #00bcd4;
+    }
+
+    .auth-button.secondary:hover {
+        background: #00bcd4;
+        color: white;
+    }
+
+    .user-info {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .user-greeting {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+
+    .logout-btn {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 8px 20px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .header h1 {
+            font-size: 2.5rem;
+        }
+
+        .main-container {
+            margin: 20px;
+            padding: 30px 20px;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .feature-card {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .toggle-label {
+            font-size: 1rem;
+            margin: 0 15px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header {
+            padding: 40px 0 30px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+        }
+
+        .header p {
+            font-size: 1rem;
+        }
+
+        .main-container {
+            margin: 10px;
+            padding: 20px 15px;
+        }
+    }
+</style>
+<div class="container">
+    <div class="header">
+        <h1>QR Encrypted Messenger</h1>
+        <p>Your secure QR code messaging platform for encrypted communication</p>
+    </div>
+
+    {% if current_user.is_authenticated %}
+    <!-- Authenticated User Content -->
+    <div class="user-info">
+        <div class="user-greeting">Welcome back, {{ current_user.username }}!</div>
+        <a href="/generate-qr" class="action-button" style="font-size: 1.3rem; padding: 20px 50px; background: linear-gradient(45deg, #4ecdc4, #ff6b6b); animation: pulse 2s infinite;">Start Secure Messaging</a>
+    </div>
+
+    <div class="main-container">
+        <!-- Feature Cards -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-shield-alt feature-icon"></i>
+                <h3>End-to-End Encryption</h3>
+                <p>All messages are encrypted using advanced cryptographic algorithms, ensuring only you and your intended recipient can read them.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-qrcode feature-icon"></i>
+                <h3>QR Code Transfer</h3>
+                <p>Convert your encrypted messages into QR codes for easy, contactless sharing across any device or platform.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-user-lock feature-icon"></i>
+                <h3>Secure Accounts</h3>
+                <p>Manage your contacts and cryptographic keys with enterprise-grade security and privacy protection.</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-container">
+            <h3 style="color: white; margin-bottom: 30px; text-align: center;">Quick Actions</h3>
+            <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
+                <a href="/generate-qr" class="action-button">
+                    <i class="fas fa-qrcode"></i>Generate QR Code
+                </a>
+                <a href="/scan-qr" class="action-button">
+                    <i class="fas fa-camera"></i>Scan QR Code
+                </a>
+                <a href="/contacts" class="action-button secondary">
+                    <i class="fas fa-address-book"></i>Manage Contacts
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Non-Authenticated User Content -->
+    <div class="main-container">
+        <!-- Feature Cards -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-shield-alt feature-icon"></i>
+                <h3>End-to-End Encryption</h3>
+                <p>All messages are encrypted using advanced cryptographic algorithms, ensuring only you and your intended recipient can read them.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-qrcode feature-icon"></i>
+                <h3>QR Code Transfer</h3>
+                <p>Convert your encrypted messages into QR codes for easy, contactless sharing across any device or platform.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-user-lock feature-icon"></i>
+                <h3>Secure Accounts</h3>
+                <p>Manage your contacts and cryptographic keys with enterprise-grade security and privacy protection.</p>
+            </div>
+        </div>
+
+        <!-- Authentication Buttons -->
+    <div class="main-container">
+        <!-- Feature Cards -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-shield-alt feature-icon"></i>
+                <h3>End-to-End Encryption</h3>
+                <p>All messages are encrypted using advanced cryptographic algorithms, ensuring only you and your intended recipient can read them.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-qrcode feature-icon"></i>
+                <h3>QR Code Transfer</h3>
+                <p>Convert your encrypted messages into QR codes for easy, contactless sharing across any device or platform.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-user-lock feature-icon"></i>
+                <h3>Secure Accounts</h3>
+                <p>Manage your contacts and cryptographic keys with enterprise-grade security and privacy protection.</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-container">
+            <h3 style="color: white; margin-bottom: 30px; text-align: center;">Quick Actions</h3>
+            <div style="display: flex; gap: 30px; justify-content: center; flex-wrap: wrap;">
+                <a href="/generate-qr" class="action-button">
+                    <i class="fas fa-qrcode"></i>Generate QR Code
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-shield-alt feature-icon"></i>
+                <h3>End-to-End Encryption</h3>
+                <p>All messages are encrypted using advanced cryptographic algorithms, ensuring only you and your intended recipient can read them.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-qrcode feature-icon"></i>
+                <h3>QR Code Transfer</h3>
+                <p>Convert your encrypted messages into QR codes for easy, contactless sharing across any device or platform.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fas fa-user-lock feature-icon"></i>
+                <h3>Secure Accounts</h3>
+                <p>Manage your contacts and cryptographic keys with enterprise-grade security and privacy protection.</p>
+            </div>
+        </div>
+
+        <!-- Authentication Buttons -->
+        <div class="auth-buttons">
+            <a href="/login" class="auth-button">Login</a>
+            <a href="/signup" class="auth-button secondary">Sign Up</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

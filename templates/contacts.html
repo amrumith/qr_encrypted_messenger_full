@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Contacts - QR Messenger{% endblock %}
+
+{% block content %}
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .glass-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        color: white;
+    }
+
+    .glass-input:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: #4ecdc4;
+        color: white;
+        box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+    }
+
+    .glass-input::placeholder {
+        color: rgba(255, 255, 255, 0.6);
+    }
+
+    .btn-glow {
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+        background: linear-gradient(45deg, #4ecdc4, #ff6b6b);
+    }
+
+    .bg-glass {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+    }
+
+    .text-white {
+        color: white !important;
+    }
+
+    .table {
+        color: white;
+    }
+
+    .table thead th {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        color: #4ecdc4;
+    }
+
+    .table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .badge {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .footer {
+        margin-top: auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card glass-card shadow-lg mb-4">
+                <div class="card-header bg-glass text-white">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h2 class="h5 mb-0"><i class="fas fa-user-plus me-2"></i>Add New Contact</h2>
+                        <form action="/contacts/delete-demo" method="POST" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-outline-light" title="Remove demo contacts">
+                                <i class="fas fa-trash me-1"></i> Remove Demo Contacts
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form action="/contacts/add" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="name" class="form-label">Name</label>
+                                <input type="text" id="name" name="name" class="form-control glass-input" placeholder="Alice" required>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="public_key" class="form-label">Public Key (PEM)</label>
+                                <textarea id="public_key" name="public_key" class="form-control glass-input" rows="4" placeholder="-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----" required></textarea>
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex justify-content-end">
+                            <button type="submit" class="btn btn-glow"><i class="fas fa-save me-2"></i>Save Contact</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card glass-card shadow-lg">
+                <div class="card-header bg-glass text-white d-flex align-items-center justify-content-between">
+                    <h2 class="h5 mb-0"><i class="fas fa-address-book me-2"></i>Your Contacts</h2>
+                    <span class="badge bg-secondary">{{ contacts|length }} total</span>
+                </div>
+                <div class="card-body">
+                    {% if contacts %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle text-white">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 200px;">Name</th>
+                                        <th>Public Key</th>
+                                        <th style="width: 120px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for c in contacts %}
+                                    <tr>
+                                        <td><strong>{{ c.name }}</strong></td>
+                                        <td><code style="white-space: pre-wrap;">{{ c.public_key[:120] }}{% if c.public_key|length > 120 %}...{% endif %}</code></td>
+                                        <td>
+                                            <form action="/contacts/delete/{{ c.id }}" method="POST" onsubmit="return confirm('Delete contact {{ c.name }}?');">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-address-card fa-3x mb-3"></i>
+                            <p class="mb-0">No contacts yet. Add your friend's public key above to get started.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer mt-5 py-3 bg-glass">
+    <div class="container text-center text-white">
+        <span><i class="fas fa-shield-alt me-2"></i>Secure QR Messaging System</span>
+    </div>
+</footer>
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - QR Messenger{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card shadow-lg">
+                <div class="card-header bg-glass text-white">
+                    <h2 class="h4 mb-0"><i class="fas fa-user-circle me-2"></i>My Profile</h2>
+                </div>
+                <div class="card-body">
+                    <!-- Profile Picture Section -->
+                    <div class="row mb-4">
+                        <div class="col-md-4 text-center">
+                            <div class="profile-picture-container mb-3">
+                                {% if current_user.profile_picture %}
+                                    <img src="{{ current_user.profile_picture }}" alt="Profile Picture"
+                                         class="profile-picture img-fluid rounded-circle"
+                                         id="profilePicturePreview">
+                                {% else %}
+                                    <div class="profile-picture-placeholder rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                                         id="profilePicturePreview">
+                                        <i class="fas fa-user fa-4x text-muted"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <form action="/profile/upload-picture" method="POST" enctype="multipart/form-data" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <div class="mb-2">
+                                    <input type="file" id="profilePictureInput" name="profile_picture"
+                                           class="form-control form-control-sm" accept="image/*" style="display: none;">
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                            onclick="document.getElementById('profilePictureInput').click()">
+                                        <i class="fas fa-camera me-1"></i>Change Picture
+                                    </button>
+                                </div>
+                            </form>
+                            {% if current_user.profile_picture %}
+                                <form action="/profile/remove-picture" method="POST" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash me-1"></i>Remove
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-8">
+                            <h3 class="text-gradient mb-3">{{ current_user.username }}</h3>
+
+                            <!-- Core Account Information -->
+                            <div class="profile-section mb-4">
+                                <h5 class="section-title mb-3"><i class="fas fa-id-card me-2"></i>Core Account Information</h5>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="info-item mb-3">
+                                            <label class="text-muted small">Username</label>
+                                            <div class="fw-bold">{{ current_user.username }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="info-item mb-3">
+                                            <label class="text-muted small">Unique User ID</label>
+                                            <div class="fw-bold font-monospace">{{ current_user.id }}</div>
+                                            <small class="text-muted">Non-editable identifier</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="info-item mb-3">
+                                            <label class="text-muted small">Email Address</label>
+                                            <div class="fw-bold">{{ current_user.email|mask_email }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="info-item mb-3">
+                                            <label class="text-muted small">Member Since</label>
+                                            <div class="fw-bold">
+                                                {% if current_user.created_at %}
+                                                    {{ current_user.created_at.strftime('%B %d, %Y') }}
+                                                {% else %}
+                                                    Account created before tracking began
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Encryption Key Status -->
+                            <div class="profile-section mb-4">
+                                <h5 class="section-title mb-3"><i class="fas fa-key me-2"></i>Encryption Key Status</h5>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <div class="info-item mb-3">
+                                            <label class="text-muted small">Current Key ID</label>
+                                            <div class="fw-bold font-monospace">{{ key_info.get('key_id', 'N/A') }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="info-item mb-3">
+                                            <label class="text-muted small">Last Updated</label>
+                                            <div class="fw-bold">{{ key_info.get('last_updated', 'Never') }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <a href="/key-manager" class="btn btn-primary">
+                                        <i class="fas fa-key me-2"></i>Go to Key Manager
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Last Login Activity -->
+                            <div class="profile-section mb-4">
+                                <h5 class="section-title mb-3"><i class="fas fa-clock me-2"></i>Last Login Activity</h5>
+                                <div class="info-item">
+                                    <div class="fw-bold">{{ last_login_info.get('time', 'Never logged in') }}</div>
+                                    {% if last_login_info.get('location') %}
+                                        <small class="text-muted">From {{ last_login_info.location }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="profile-section">
+                                <h5 class="section-title mb-3"><i class="fas fa-cogs me-2"></i>Account Actions</h5>
+                                <div class="d-grid gap-2 d-md-flex">
+                                    <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#changePasswordModal">
+                                        <i class="fas fa-lock me-2"></i>Change Password
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div class="modal fade" id="changePasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content glass-modal">
+            <div class="modal-header bg-glass text-white">
+                <h5 class="modal-title"><i class="fas fa-lock me-2"></i>Change Password</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/profile/change-password" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="currentPassword" class="form-label">Current Password</label>
+                        <input type="password" class="form-control glass-input" id="currentPassword" name="current_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="newPassword" class="form-label">New Password</label>
+                        <input type="password" class="form-control glass-input" id="newPassword" name="new_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                        <input type="password" class="form-control glass-input" id="confirmPassword" name="confirm_password" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-picture-container {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-picture, .profile-picture-placeholder {
+    width: 150px;
+    height: 150px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s ease;
+}
+
+.profile-picture:hover, .profile-picture-placeholder:hover {
+    border-color: rgba(78, 205, 196, 0.8);
+    transform: scale(1.05);
+}
+
+.profile-section {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    color: #4ecdc4;
+    font-weight: 600;
+    border-bottom: 2px solid rgba(78, 205, 196, 0.3);
+    padding-bottom: 8px;
+}
+
+.info-item {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.glass-modal .modal-content {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 15px;
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.glass-input {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    color: white;
+}
+
+.glass-input:focus {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #4ecdc4;
+    color: white;
+    box-shadow: 0 0 0 0.2rem rgba(78, 205, 196, 0.25);
+}
+
+.glass-input::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+</style>
+
+<script>
+document.getElementById('profilePictureInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('profilePicturePreview');
+            if (preview.tagName === 'IMG') {
+                preview.src = e.target.result;
+            } else {
+                preview.innerHTML = `<img src="${e.target.result}" class="profile-picture img-fluid rounded-circle">`;
+            }
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

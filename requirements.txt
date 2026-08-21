@@ -1,0 +1,11 @@
+Flask
+cryptography
+qrcode[pil]
+opencv-python
+pyzbar
+flask-sqlalchemy
+flask-login
+flask-limiter
+flask-wtf
+Werkzeug>=2.3.0
+#.\.venv\Scripts\Activate.ps1
